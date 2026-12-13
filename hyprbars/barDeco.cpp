@@ -125,6 +125,20 @@ bool CHyprBar::inputIsValid() {
 }
 
 void CHyprBar::onMouseButton(Event::SCallbackInfo& info, IPointer::SButtonEvent e) {
+    // geovane: a button acts on release, and only if the cursor is still on it,
+    // so dragging off it cancels. Settled before anything else, wherever the
+    // cursor is now.
+    if (e.state != WL_POINTER_BUTTON_STATE_PRESSED && m_iPressedButton >= 0) {
+        const int PRESSED = m_iPressedButton;
+        m_iPressedButton  = -1;
+        damageEntire();
+        info.cancelled   = true;
+        m_bCancelledDown = false;
+        if (buttonAt(cursorRelativeToBar()) == PRESSED && PRESSED < (int)g_pGlobalState->buttons.size())
+            Config::Supplementary::executor()->spawn(g_pGlobalState->buttons[PRESSED].cmd);
+        return;
+    }
+
     if (!inputIsValid())
         return;
 
@@ -152,6 +166,15 @@ void CHyprBar::onTouchUp(Event::SCallbackInfo& info, ITouch::SUpEvent e) {
 }
 
 void CHyprBar::onMouseMove(Vector2D coords) {
+    // geovane: track the button under the cursor for the hover tint.
+    {
+        const int HOVERED = buttonAt(cursorRelativeToBar());
+        if (HOVERED != m_iHoveredButton) {
+            m_iHoveredButton = HOVERED;
+            damageEntire();
+        }
+    }
+
     // ensure proper redraws of button icons on hover when using hardware cursors
     if (g_pGlobalState->config.iconOnHover->value())
         damageOnButtonHover();
@@ -247,7 +270,15 @@ void CHyprBar::handleDownEvent(Event::SCallbackInfo& info, std::optional<ITouch:
     info.cancelled   = true;
     m_bCancelledDown = true;
 
-    if (doButtonPress(BARPADDING, BARBUTTONPADDING, HEIGHT, COORDS, BUTTONSRIGHT))
+    if (!m_bTouchEv) {
+        const int HIT = buttonAt(COORDS);
+        if (HIT >= 0) {
+            m_iPressedButton = HIT;
+            m_bDragPending   = false;
+            damageEntire();
+            return;
+        }
+    } else if (doButtonPress(BARPADDING, BARBUTTONPADDING, HEIGHT, COORDS, BUTTONSRIGHT))
         return;
 
     if (!ON_DOUBLE_CLICK.empty() &&
@@ -288,6 +319,24 @@ void CHyprBar::handleMovement() {
     m_bDraggingThis = true;
     LOG(Log::DEBUG, "[hyprbars] Dragging initiated on {:x}", (uintptr_t)m_pWindow.lock().get());
     return;
+}
+
+int CHyprBar::buttonAt(Vector2D COORDS) {
+    const auto HEIGHT           = g_pGlobalState->config.barHeight->value();
+    const auto BARBUTTONPADDING = g_pGlobalState->config.barButtonPadding->value();
+    const auto BARPADDING       = g_pGlobalState->config.barPadding->value();
+    const bool BUTTONSRIGHT     = g_pGlobalState->config.barButtonsAlignment->value() != "left";
+    const auto BARBUF           = Vector2D{assignedBoxGlobal().w, sc<double>(HEIGHT)};
+
+    float      offset = BARPADDING;
+    for (size_t i = 0; i < g_pGlobalState->buttons.size(); ++i) {
+        const auto& b          = g_pGlobalState->buttons[i];
+        Vector2D    currentPos = Vector2D{(BUTTONSRIGHT ? BARBUF.x - BARBUTTONPADDING - b.size - offset : offset), (BARBUF.y - b.size) / 2.0}.floor();
+        if (VECINRECT(COORDS, currentPos.x, currentPos.y, currentPos.x + b.size + BARBUTTONPADDING, currentPos.y + b.size))
+            return (int)i;
+        offset += BARBUTTONPADDING + b.size;
+    }
+    return -1;
 }
 
 bool CHyprBar::doButtonPress(Config::INTEGER barPadding, Config::INTEGER barButtonPadding, Config::INTEGER barHeight, Vector2D COORDS, const bool BUTTONSRIGHT) {
@@ -388,6 +437,15 @@ void CHyprBar::renderBarButtons(Render::CRenderContext& ctx, CBox* barBox, const
         buttonBox.round();
 
         g_pHyprOpenGL->renderRect(ctx, buttonBox, color, {.round = sc<int>(std::round(scaledButtonSize / 2.0)), .roundingPower = 2.F});
+
+        // geovane: a tint of the icon's color behind the hovered button, stronger
+        // while it is held down (and the cursor still on it).
+        const bool PRESSED = m_iPressedButton == (int)i && m_iHoveredButton == (int)i;
+        if (PRESSED || (m_iHoveredButton == (int)i && m_iPressedButton < 0)) {
+            CHyprColor tint = button.userfg ? button.fgcol : CHyprColor(0xFFFFFFFF);
+            tint.a          = (PRESSED ? 0.35 : 0.18) * a;
+            g_pHyprOpenGL->renderRect(ctx, buttonBox, tint, {.round = sc<int>(std::round(scaledButtonSize / 2.0)), .roundingPower = 2.F});
+        }
 
         offset += scaledButtonsPad + scaledButtonSize;
     }

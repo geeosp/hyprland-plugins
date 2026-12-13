@@ -67,6 +67,9 @@ class CHyprBar : public IHyprWindowDecoration {
     bool                       m_hidden             = false;
     bool                       m_bTitleColorChanged = false;
     bool                       m_bButtonHovered     = false;
+    // geovane: hover and press feedback on the buttons.
+    int                        m_iHoveredButton     = -1;
+    int                        m_iPressedButton     = -1;
     bool                       m_bBarHovered        = false;
     bool                       m_bLastEnabledState  = false;
     bool                       m_bWindowHasFocus    = false;
@@ -85,6 +88,8 @@ class CHyprBar : public IHyprWindowDecoration {
     void renderBarButtons(Render::CRenderContext& ctx, CBox* barBox, const float scale, const float a);
     void renderBarButtonsText(Render::CRenderContext& ctx, CBox* barBox, const float scale, const float a);
     void damageOnButtonHover();
+    // geovane: index of the button under the cursor, or -1.
+    int  buttonAt(Vector2D coords);
 
     bool inputIsValid();
     void onMouseButton(Event::SCallbackInfo& info, IPointer::SButtonEvent e);
