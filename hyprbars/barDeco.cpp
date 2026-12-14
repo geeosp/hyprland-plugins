@@ -590,7 +590,13 @@ void CHyprBar::renderPass(Render::CRenderContext& ctx, PHLMONITOR pMonitor, cons
 
     g_pHyprOpenGL->scissor(ctx, titleBarBox);
 
-    if (ROUNDING) {
+    // geovane: no stencil mask. The bar is drawn under the window, which hides
+    // the part reaching below the bar anyway; the mask only kept it from showing
+    // through translucent windows, and on unfocused windows it left the whole
+    // bar transparent (with stale blocks of whatever was behind it).
+    const bool USESTENCIL = false;
+
+    if (USESTENCIL && ROUNDING) {
         // the +1 is a shit garbage temp fix until renderRect supports an alpha matte
         CBox windowBox = {PWINDOW->position(Desktop::View::IGeometric::GEOMETRIC_CURRENT).x + PWINDOW->presentation().floatingOffset().x - pMonitor->m_position.x + 1,
                           PWINDOW->position(Desktop::View::IGeometric::GEOMETRIC_CURRENT).y + PWINDOW->presentation().floatingOffset().y - pMonitor->m_position.y + 1,
@@ -636,7 +642,7 @@ void CHyprBar::renderPass(Render::CRenderContext& ctx, PHLMONITOR pMonitor, cons
         m_iLastScaledTextSize = SCALEDTEXTSIZE;
     }
 
-    if (ROUNDING) {
+    if (USESTENCIL && ROUNDING) {
         // cleanup stencil
         glClearStencil(0);
         glClear(GL_STENCIL_BUFFER_BIT);
