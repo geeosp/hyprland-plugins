@@ -15,6 +15,9 @@ if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
   for loaded in $(grep -ho '/[^ ]*hyprbars[^ ]*\.so' /proc/"$(pgrep -x Hyprland)"/maps | sort -u); do
     hyprctl plugin unload "$loaded" >/dev/null
   done
+  # Load it directly, then reload for the settings. Leaving the load to the
+  # config's hl.plugin.load during a reload loses the bars until next login.
+  hyprctl plugin load "$lib" >/dev/null
   hyprctl reload >/dev/null
   hyprctl configerrors
 fi
