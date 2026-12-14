@@ -442,8 +442,9 @@ void CHyprBar::renderBarButtons(Render::CRenderContext& ctx, CBox* barBox, const
         // while it is held down (and the cursor still on it).
         const bool PRESSED = m_iPressedButton == (int)i && m_iHoveredButton == (int)i;
         if (PRESSED || (m_iHoveredButton == (int)i && m_iPressedButton < 0)) {
-            CHyprColor tint = button.userfg ? button.fgcol : CHyprColor(0xFFFFFFFF);
-            tint.a          = (PRESSED ? 0.35 : 0.18) * a;
+            CHyprColor tint = button.hoverCol ? *button.hoverCol : button.userfg ? button.fgcol : CHyprColor(0xFFFFFFFF);
+            // A color of its own is shown stronger than the icon-colored tint.
+            tint.a = (button.hoverCol ? (PRESSED ? 0.95 : 0.75) : (PRESSED ? 0.35 : 0.18)) * a;
             g_pHyprOpenGL->renderRect(ctx, buttonBox, tint, {.round = sc<int>(std::round(scaledButtonSize / 2.0)), .roundingPower = 2.F});
         }
 

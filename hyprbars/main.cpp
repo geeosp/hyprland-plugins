@@ -98,6 +98,22 @@ int newLuaButton(lua_State* L) {
         button.fgcol = parser.parsed();
     }
 
+    // geovane: optional hover_color, the button's tint on hover and press.
+    {
+        Hyprutils::Utils::CScopeGuard x([L] { lua_pop(L, 1); });
+
+        lua_getfield(L, 1, "hover_color");
+
+        if (!lua_isnil(L, -1)) {
+            Config::Lua::CLuaConfigColor parser(0);
+            auto                         err = parser.parse(L);
+            if (err.errorCode != Config::Lua::PARSE_ERROR_OK)
+                return Config::Lua::Bindings::Internal::configError(L, "add_button: failed to parse hover_color");
+
+            button.hoverCol = parser.parsed();
+        }
+    }
+
     {
         Hyprutils::Utils::CScopeGuard x([L] { lua_pop(L, 1); });
 

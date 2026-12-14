@@ -19,6 +19,8 @@ struct SHyprButton {
     CHyprColor           bgcol   = CHyprColor(0, 0, 0, 0);
     float                size    = 10;
     std::string          icon    = "";
+    // geovane: hover tint (its alpha is ignored); unset tints with the icon color.
+    std::optional<CHyprColor> hoverCol;
     SP<Render::ITexture> iconTex;
     std::optional<float> m_fIconScale;
 };

@@ -5,6 +5,9 @@ hyprland-plugin-hyprbars 0.57.2-4.1 builds, with:
 
 - **Hover tint:** the button under the pointer gets a soft tint of its icon
   color; it is stronger while held down.
+- **hover_color:** `add_button` takes an optional `hover_color`, a tint of
+  the button's own (shown strong) in place of the icon-colored one. The close
+  button uses it for red.
 - **Act on release:** a button runs its action when the mouse button is
   released over it. Dragging off it cancels. (Touch still acts on press.)
 
