@@ -1,105 +1,37 @@
-## hyprland-plugins
+# hyprbars-geovane
 
-This repo houses official plugins for Hyprland.
+Fork of [hyprwm/hyprland-plugins](https://github.com/hyprwm/hyprland-plugins); their README is kept as [README.upstream.md](README.upstream.md).
 
-## Plugin list
- - borders-plus-plus -> adds one or two additional borders to windows
- - csgo-vulkan-fix -> fixes custom resolutions on CS:GO with `-vulkan`
- - hyprbars -> adds title bars to windows
- - hyprfocus -> flashfocus for hyprland
+hyprbars from hyprwm/hyprland-plugins, at the commit the AUR package
+hyprland-plugin-hyprbars 0.57.2-4.1 builds, with:
 
-## Install
-> [!IMPORTANT]
-> hyprland-plugins only officially supports installation via `hyprpm`.
-> `hyprpm` automatically detects your hyprland version & installs only
-> the corresponding "pinned" release of hyprland-plugins.
-> If you want the latest commits to hyprland-plugins, you need to use
-> `hyprland-git`.
+- **Hover tint:** the button under the pointer gets a soft tint of its icon
+  color; it is stronger while held down.
+- **hover_color:** `add_button` takes an optional `hover_color`, a tint of
+  the button's own (shown strong) in place of the icon-colored one. The close
+  button uses it for red.
+- **Act on release:** a button runs its action when the mouse button is
+  released over it. Dragging off it cancels. (Touch still acts on press.)
 
-### Install with `hyprpm`
+Changes are marked `geovane:` in `hyprbars/barDeco.cpp` and `barDeco.hpp`.
 
-To install these plugins, from the command line run:
-```bash
-hyprpm update
-```
-Then add this repository:
-```bash
-hyprpm add https://github.com/hyprwm/hyprland-plugins
-```
-then enable the desired plugin with
-```bash
-hyprpm enable <plugin-name>
-```
+Branches: `upstream` is the untouched source; `main` is upstream plus the
+patch. `~/.config/hypr/titlebars.lua` loads `~/.local/lib/libhyprbars-geovane.so`
+when it exists, else the packaged `/usr/lib/libhyprbars.so`.
 
-See the respective README's in the subdirectories for configuration options.
+## After a Hyprland update
 
-See [the plugins wiki](https://wiki.hyprland.org/Plugins/Using-Plugins/#installing--using-plugins) and `hyprpm -h` for more details.
+    ~/.local/src/hyprbars-geovane/build.sh
 
-### Install on Nix
+## Newer upstream source
 
-To use these plugins, it's recommended that you are already using the
-[Hyprland flake](https://github.com/hyprwm/Hyprland).
-First, add this flake to your inputs:
+If upstream changed its README, keep ours: `git checkout --ours README.md` on a conflict, and copy theirs to README.upstream.md.
 
-```nix
-inputs = {
-  # ...
-  hyprland.url = "github:hyprwm/Hyprland";
-  hyprland-plugins = {
-    url = "github:hyprwm/hyprland-plugins";
-    inputs.hyprland.follows = "hyprland";
-  };
+    git fetch https://github.com/hyprwm/hyprland-plugins.git main
+    git checkout upstream && git merge --ff-only FETCH_HEAD   # or the AUR's commit
+    git checkout main && git merge upstream && ./build.sh
 
-  # ...
-};
-```
+## Revert to the packaged plugin
 
-The `inputs.hyprland.follows` guarantees the plugins will always be built using
-your locked Hyprland version, thus you will never get version mismatches that
-lead to errors.
-
-After that's done, you can use the plugins with the Home Manager module like
-this:
-
-```nix
-{inputs, pkgs, ...}: {
-  wayland.windowManager.hyprland = {
-    enable = true;
-    # ...
-    plugins = [
-      inputs.hyprland-plugins.packages.${pkgs.stdenv.hostPlatform.system}.hyprbars
-      # ...
-    ];
-  };
-}
-```
-
-If you don't use Home Manager:
-
-```nix
-{ lib, pkgs, inputs, ... }:
-with lib; let
-  hyprPluginPkgs = inputs.hyprland-plugins.packages.${pkgs.stdenv.hostPlatform.system};
-  hypr-plugin-dir = pkgs.symlinkJoin {
-    name = "hyrpland-plugins";
-    paths = with hyprPluginPkgs; [
-      hyprexpo
-      #...plugins
-    ];
-  };
-in
-{
-  environment.sessionVariables = { HYPR_PLUGIN_DIR = hypr-plugin-dir; };
-}
-```
-
-And in `hyprland.conf`
-
-```hyprlang
-# load all the plugins you installed
-exec-once = hyprctl plugin load "$HYPR_PLUGIN_DIR/lib/libhyprexpo.so"
-```
-
-## Contributing
-
-Feel free to open issues and MRs with fixes.
+    rm ~/.local/lib/libhyprbars-geovane.so
+    hyprctl plugin unload ~/.local/lib/libhyprbars-geovane.so && hyprctl reload
