@@ -19,9 +19,24 @@ Branches: `upstream` is the untouched source; `main` is upstream plus the
 patch. `~/.config/hypr/titlebars.lua` loads `~/.local/lib/libhyprbars-geovane.so`
 when it exists, else the packaged `/usr/lib/libhyprbars.so`.
 
+## offscreen-capture
+
+A plugin of our own, in `offscreen-capture/`. Hyprland doesn't capture windows
+that are wholly off their screen, as the scrolling layout leaves them, so live
+previews (the dock's, Exposé's) showed nothing for them. This hooks
+`CScreenshareManager::onOutputCommit` and serves the captures it skips. It draws
+nothing unless a client asks. `~/.config/hypr/offscreen-capture.lua` loads it
+from `~/.local/lib/libhypr-offscreen-capture.so`. To turn it off right away:
+
+    hyprctl plugin unload ~/.local/lib/libhypr-offscreen-capture.so
+
 ## After a Hyprland update
 
-    ~/.local/src/hyprbars-geovane/build.sh
+    ~/.local/src/hyprbars-geovane/rebuild.sh
+
+Builds both plugins if Hyprland or their source changed, for the next login; an
+Omarchy `post-update` hook runs it. `build.sh` builds hyprbars alone and swaps it
+into the running session, for working on it.
 
 ## Newer upstream source
 
