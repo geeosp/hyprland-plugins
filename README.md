@@ -30,11 +30,34 @@ from `~/.local/lib/libhypr-offscreen-capture.so`. To turn it off right away:
 
     hyprctl plugin unload ~/.local/lib/libhypr-offscreen-capture.so
 
+## live-drag
+
+A plugin of our own, in `live-drag/`, for the scrolling layout. Dragging a
+window shows where it will land: the others make room for it live.
+
+- **Edges snap, the middle floats.** The outer 20% of a window is a drop zone:
+  left and right make a new column, top and bottom stack. Anywhere else the
+  window is left floating. One floated by a drag snaps back the same way;
+  dialogs and windows floated by hand never do.
+- **Zones don't move.** They are those of the layout without the dragged window,
+  fixed when the drag starts (worked out again only if a window opens, closes or
+  is resized, or the strip is scrolled), so only the pointer's place counts.
+- **Within 40 px of the start** a tiled window goes back where it was.
+- The window stays under the pointer where it was grabbed. This needs
+  `binds:drag_center_window = false`.
+
+`DWELL_MS`, `EDGE` and `HOME` in `main.cpp` tune it. It hooks
+`CScrollTapeController::calculateCameraOffset`, to keep the view still during a
+drag. `~/.config/hypr/live-drag.lua` loads it from
+`~/.local/lib/libhypr-live-drag.so`. To turn it off right away:
+
+    hyprctl plugin unload ~/.local/lib/libhypr-live-drag.so
+
 ## After a Hyprland update
 
     ~/.local/src/hyprbars-geovane/rebuild.sh
 
-Builds both plugins if Hyprland or their source changed, for the next login; an
+Builds our plugins if Hyprland or their source changed, for the next login; an
 Omarchy `post-update` hook runs it. `build.sh` builds hyprbars alone and swaps it
 into the running session, for working on it.
 
