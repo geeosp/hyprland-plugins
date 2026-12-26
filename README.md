@@ -53,6 +53,26 @@ drag. `~/.config/hypr/live-drag.lua` loads it from
 
     hyprctl plugin unload ~/.local/lib/libhypr-live-drag.so
 
+## click-focus
+
+A plugin of our own, in `click-focus/`, that makes click-to-focus
+(`input:follow_mouse = 2`) hold. Without it, hovering a window still focuses it
+within about half a second.
+
+Hyprland 0.57 can't let a tiled window pick its own size, so when an X11
+(XWayland) window asks for one, `CWindow::onConfigureRequest` re-sends the
+layout's size and calls `CInputManager::refocus()`. That is a forced refocus:
+the keyboard focus goes to the window under the cursor, whatever `follow_mouse`
+says. Steam, Spotify and Godot ask all the time. This hooks both functions:
+inside a configure request, the refocus updates only the pointer's focus
+(`refocusPointer()`). With `follow_mouse = 1` it changes nothing, and every
+other refocus is left alone.
+
+`~/.config/hypr/click-focus.lua` loads it from
+`~/.local/lib/libhypr-click-focus.so`. To turn it off right away:
+
+    hyprctl plugin unload ~/.local/lib/libhypr-click-focus.so
+
 ## After a Hyprland update
 
     ~/.local/src/hyprbars-geovane/rebuild.sh

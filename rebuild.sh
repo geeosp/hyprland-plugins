@@ -48,6 +48,7 @@ echo "==> Hyprland plugins"
 build hyprbars hyprbars.so libhyprbars-geovane.so
 build offscreen-capture offscreen-capture.so libhypr-offscreen-capture.so
 build live-drag live-drag.so libhypr-live-drag.so
+build click-focus click-focus.so libhypr-click-focus.so
 
 if (( ${#failed[@]} )); then
   omarchy-notification-send -u critical "Hyprland plugins need attention" "Could not rebuild: ${failed[*]}" 2>/dev/null || true
